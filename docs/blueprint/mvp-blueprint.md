@@ -31,15 +31,25 @@ src/
 ├── main/
 │   ├── java/com/yourname/postalwire/
 │   │   ├── cli/
+│   │   │   └── Main.java
 │   │   ├── config/
 │   │   ├── model/
 │   │   ├── transport/
+│   │   │   └── SocketLineTransport.java
 │   │   ├── mime/
-│   │   ├── protocol/{smtp,pop3}/
+│   │   ├── protocol/
+│   │   │   ├── smtp/
+│   │   │   │   ├── SmtpClient.java
+│   │   │   │   └── SmtpResponse.java
+│   │   │   └── pop3/
+│   │   │       ├── Pop3Client.java
+│   │   │       └── Pop3Response.java
 │   │   ├── service/
 │   │   └── storage/
-│   └── resources/config.example.json
-└── test/java/com/yourname/postalwire/
+│   └── resources/
+│       └── config.example.json
+└── test/
+    └── java/com/yourname/postalwire/
 ```
 
 ---

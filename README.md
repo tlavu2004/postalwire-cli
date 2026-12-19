@@ -16,21 +16,32 @@ The project is intentionally an MVP: its purpose is to demonstrate application-l
 ## Architecture
 
 ```text
-src/main/java/com/yourname/postalwire/
-├── protocol/
-│   ├── smtp/SmtpClient.java
-│   ├── smtp/SmtpResponse.java
-│   ├── pop3/Pop3Client.java
-│   └── pop3/Pop3Response.java
-├── cli/Main.java
-├── transport/SocketLineTransport.java
-├── mime/
-├── service/
-├── storage/
-└── model/
+src/
+├── main/
+│   ├── java/com/yourname/postalwire/
+│   │   ├── cli/
+│   │   │   └── Main.java
+│   │   ├── config/
+│   │   ├── model/
+│   │   ├── transport/
+│   │   │   └── SocketLineTransport.java
+│   │   ├── mime/
+│   │   ├── protocol/
+│   │   │   ├── smtp/
+│   │   │   │   ├── SmtpClient.java
+│   │   │   │   └── SmtpResponse.java
+│   │   │   └── pop3/
+│   │   │       ├── Pop3Client.java
+│   │   │       └── Pop3Response.java
+│   │   ├── service/
+│   │   └── storage/
+│   └── resources/
+│       └── config.example.json
+└── test/
+    └── java/com/yourname/postalwire/
 ```
 
-`protocol/` contains transport and protocol logic and must not depend on the CLI. This boundary keeps a future REST adapter or other delivery mechanism from requiring changes to the protocol layer.
+`protocol/` uses the shared socket transport in `transport/` and must not depend on the CLI. This boundary keeps a future REST adapter or other delivery mechanism from requiring changes to the protocol layer.
 
 ## Requirements
 
