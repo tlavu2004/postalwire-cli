@@ -26,7 +26,7 @@ Use only a local test server and disposable credentials. The MVP sends plaintext
 
 ## Testing Strategy
 
-Use JUnit 5 under `src/test/java/com/yourname/postalwire/`. Mirror production packages and keep shared fixtures in `support/`. Add tests in the PR that introduces each behavior.
+Use JUnit 5 under `src/test/java/io/github/tlavu2004/postalwire/`. Mirror production packages and keep shared fixtures in `support/`. Add tests in the PR that introduces each behavior.
 
 | Level | Example | Runner | Scope |
 | --- | --- | --- | --- |
@@ -65,7 +65,7 @@ postalwire-cli/
 ├── README.md
 └── src/
     ├── main/
-    │   ├── java/com/yourname/postalwire/
+    │   ├── java/io/github/tlavu2004/postalwire/
     │   │   ├── cli/
     │   │   │   └── Main.java
     │   │   ├── config/
@@ -85,7 +85,7 @@ postalwire-cli/
     │   └── resources/
     │       └── config.example.json
     └── test/
-        └── java/com/yourname/postalwire/
+        └── java/io/github/tlavu2004/postalwire/
             ├── protocol/
             │   ├── smtp/
             │   │   ├── SmtpResponseTest.java
@@ -107,7 +107,7 @@ The CLI calls services. Services coordinate protocol clients, MIME codecs and st
 **Outcome:** a reproducible one-module build with intentional package boundaries.
 
 - [ ] Add Maven configuration, select the JDK, enforce UTF-8, and add JUnit 5. (`chore(build): initialize Maven project`)
-- [ ] Use com.yourname.postalwire consistently in source and README and a minimal `Main` entry point. (`chore(structure): add application boundaries`)
+- [ ] Use io.github.tlavu2004.postalwire consistently in source and README and a minimal `Main` entry point. (`chore(structure): add application boundaries`)
 - [ ] Add ignores for build/IDE output, secrets, local mail, attachments, logs, and the fake-server JAR. (`chore(repo): ignore generated and local files`)
 - [ ] Document the Java 8 fake-server command and verify its SMTP/POP3 ports with `telnet`, recording EHLO and UIDL support with a test mailbox. (`docs(setup): document local mail server`)
 

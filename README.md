@@ -35,7 +35,7 @@ postalwire-cli/
 ├── README.md
 └── src/
     ├── main/
-    │   ├── java/com/yourname/postalwire/
+    │   ├── java/io/github/tlavu2004/postalwire/
     │   │   ├── cli/
     │   │   │   └── Main.java
     │   │   ├── config/
@@ -55,7 +55,7 @@ postalwire-cli/
     │   └── resources/
     │       └── config.example.json
     └── test/
-        └── java/com/yourname/postalwire/
+        └── java/io/github/tlavu2004/postalwire/
             ├── protocol/
             │   ├── smtp/
             │   │   ├── SmtpResponseTest.java
@@ -101,7 +101,7 @@ The implementation is still being built from the MVP checklist. Once the Maven b
 ```bash
 mvn test
 mvn package
-java -cp target/classes com.yourname.postalwire.cli.Main
+java -cp target/classes io.github.tlavu2004.postalwire.cli.Main
 ```
 
 The CLI should ask for the recipient, subject, and body, print a redacted SMTP trace, retrieve the message through POP3, and print the retrieved content for comparison. Configure the server host, SMTP/POP3 ports, and test credentials through the project’s chosen configuration mechanism; never hard-code real credentials.
