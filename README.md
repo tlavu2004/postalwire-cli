@@ -29,6 +29,15 @@ postalwire-cli/
 ├── docs/
 │   └── blueprint/
 │       └── mvp-blueprint.md
+├── scripts/
+│   ├── start-server.ps1
+│   └── start-server.sh
+├── tools/
+│   └── test-mail-server/
+│       └── test-mail-server-1.0.jar
+├── data/
+│   └── mailbox/
+├── compose.yaml
 ├── mvnw
 ├── mvnw.cmd
 ├── pom.xml
@@ -79,20 +88,16 @@ postalwire-cli/
 
 ## Local mail server
 
-Start the fake mail server with Java 8, using the JAR supplied with the exercise:
+**Planned for PW-1.** Place the [test server JAR](https://github.com/eugenehr/test-mail-server/releases/download/1.0/test-mail-server-1.0.jar) in `tools/test-mail-server/`. Set `JAVA8_HOME` to the Java 8 installation directory and keep the client JDK in `JAVA_HOME`. Once implemented, run one launcher from the repository root.
 
-```bash
-java8 -jar test-mail-server-1.0.jar
-```
+| Environment | Command |
+| --- | --- |
+| Windows PowerShell | `.\scripts\start-server.ps1` |
+| Linux, macOS or Git Bash | `./scripts/start-server.sh` |
 
-Use the SMTP and POP3 ports printed by the server. Confirm that each port accepts a connection before starting the client:
+Both scripts will use `SMTP_PORT=2225`, `POP3_PORT=3335` and `MAIL_DIR=data/mailbox` unless overridden. Use disposable accounts and keep the JAR and mailbox out of Git.
 
-```text
-telnet localhost <smtp-port>
-telnet localhost <pop3-port>
-```
-
-Do not commit the server JAR or local mail data to this repository.
+**Planned after PW-13.** The optional `compose.yaml` will run the same JAR with Java 8 inside Docker. Use `docker compose up -d` and `docker compose down` for this mode. Stop the native server first to avoid port conflicts.
 
 ## Build and run
 

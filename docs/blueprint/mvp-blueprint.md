@@ -47,6 +47,8 @@ Use disposable accounts, temporary directories and a scripted Java ServerSocket 
 
 ## Target structure
 
+The JAR and mailbox are local only. The optional compose.yaml is planned after PW-13.
+
 ```text
 postalwire-cli/
 ├── .github/
@@ -59,6 +61,15 @@ postalwire-cli/
 ├── docs/
 │   └── blueprint/
 │       └── mvp-blueprint.md
+├── scripts/
+│   ├── start-server.ps1
+│   └── start-server.sh
+├── tools/
+│   └── test-mail-server/
+│       └── test-mail-server-1.0.jar
+├── data/
+│   └── mailbox/
+├── compose.yaml
 ├── mvnw
 ├── mvnw.cmd
 ├── pom.xml
@@ -109,12 +120,16 @@ The CLI calls services. Services coordinate protocol clients, MIME codecs and st
 - [ ] Add Maven configuration, select the JDK, enforce UTF-8, and add JUnit 5. (`chore(build): initialize Maven project`)
 - [ ] Use io.github.tlavu2004.postalwire consistently in source and README and a minimal `Main` entry point. (`chore(structure): add application boundaries`)
 - [ ] Add ignores for build/IDE output, secrets, local mail, attachments, logs, and the fake-server JAR. (`chore(repo): ignore generated and local files`)
+- [ ] Add `scripts/start-server.ps1` for PowerShell and executable `scripts/start-server.sh` for POSIX shells. Enforce LF for shell scripts with .gitattributes. Resolve paths from the repository root via the script location, including paths with spaces. (`build(scripts): add portable mail server launchers`)
+- [ ] Require Java 8 under `JAVA8_HOME` without changing JAVA_HOME or PATH. Validate the runtime, local JAR and distinct valid ports. Create the mailbox directory and run the server in foreground console mode with `-c -s <smtp> -p <pop3> -m <mailbox>`. Report actionable errors and propagate exits. (`feat(scripts): validate local server settings`)
+- [ ] Use the same defaults for both scripts and future Compose setup. SMTP_PORT defaults to 2225, POP3_PORT to 3335 and MAIL_DIR to data/mailbox. Ignore generated data and keep the JAR at tools/test-mail-server/test-mail-server-1.0.jar outside version control. (`docs(setup): define shared server settings`)
+- [ ] Smoke-test both launchers with defaults, overrides and missing prerequisites. Verify shutdown releases both ports and the client JDK remains unchanged. Keep these checks separate from the JAR-free CI suite. (`test(scripts): verify launcher parity`)
 - [ ] Document the Java 8 fake-server command and verify its SMTP/POP3 ports with `telnet`, recording EHLO and UIDL support with a test mailbox. (`docs(setup): document local mail server`)
 
 - [ ] Commit Maven Wrapper scripts and configuration. Wire Surefire, Failsafe and JaCoCo with a smoke test for each runner. (`chore(build): configure verification lifecycle`)
 - [ ] Add CI with Maven caching and sanitized test and coverage artifacts. (`ci(github): verify pull requests and main builds`)
 
-**Acceptance:** CI runs both smoke tests and produces reports, the CLI starts, and both server ports accept a manual connection.
+**Acceptance:** CI runs both smoke tests and produces reports, the CLI starts, and each launcher passes the local smoke checks including both protocol greetings.
 
 **Squash title:** `PW-1: bootstrap the Java CLI project`
 
@@ -283,6 +298,7 @@ The CLI calls services. Services coordinate protocol clients, MIME codecs and st
 
 - [ ] Add end-to-end coverage for To/CC/BCC, Unicode, multiple attachments, filters, Spam, read state, and repeated sync. (`test(e2e): cover required workflows`)
 - [ ] Test server offline, timeout, invalid address, empty fields, bad credentials, malformed replies, and empty mailbox. (`test(errors): cover failure scenarios`)
+- [ ] Exchange UTF-8 messages with binary attachments in both directions with Thunderbird on the local server. Compare filenames and bytes and record unsupported MIME forms. (`test(interop): verify Thunderbird compatibility`)
 - [ ] Compare SMTP/POP3 traces with `telnet` or Wireshark and document fake-server behavior. (`test(protocol): verify wire exchanges`)
 - [ ] Verify passwords and BCC recipients never leak through logs, headers, or errors. (`test(security): prevent sensitive data disclosure`)
 - [ ] Verify a clean-clone build using only documented prerequisites. (`test(release): verify reproducible setup`)
@@ -327,6 +343,14 @@ The CLI calls services. Services coordinate protocol clients, MIME codecs and st
 - [ ] Documentation and demo evidence match actual behavior.
 
 ## Post-MVP options
+
+### Priority follow-up — Docker Compose for the fake server
+
+- Add `compose.yaml` with a pinned Java 8 runtime image. Mount the user-supplied JAR read-only and MAIL_DIR as writable persistent storage. Run the server in console mode without a host Java 8 installation.
+- Publish both ports on 127.0.0.1 only using the PW-1 defaults and overrides. Run either Compose or a native launcher at a time. Document `docker compose up -d`, logs and `docker compose down`.
+- Verify both greetings, then send a message and retrieve it after container recreation. Confirm the mailbox survives shutdown. Keep Docker optional for the client and CI.
+
+### Other extensions
 
 Defer nested multipart, HTML rendering, inline images and full MIME compliance. Add quoted-printable only if required for test-server interoperability.
 
