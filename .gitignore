@@ -14,17 +14,22 @@ bin/
 .project
 .settings/
 
-# Local runtime data and exercise assets
-src/msg/
-src/assets/
-src/__pycache__/
-test-mail-server-*.jar
+# Local mailbox, attachments and logs
+/data/
 mail-data/
 logs/
+*.log
+
+# Local Java runtimes (server JAR covered by *.jar)
+/tools/jdk8/
+/tools/jre8/
 
 # Local configuration and secrets
+/config.json
+/config.local.json
 .env
 .env.*
+!.env.example
 *.local
 application-local.properties
 application-local.yml
@@ -37,5 +42,3 @@ Thumbs.db
 
 # Java tooling
 .mvn/wrapper/maven-wrapper.jar
-hs_err_pid*.log
-replay_pid*.log
