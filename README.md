@@ -1,5 +1,7 @@
 # PostalWire
 
+> Local testing only. The MVP uses plaintext SMTP and POP3 without TLS. Use disposable test accounts and never enter real email credentials.
+
 PostalWire is a small command-line mail client implemented from scratch in Java. It communicates directly with an SMTP server to send mail and a POP3 server to retrieve it, using raw `Socket` connections rather than JavaMail/Jakarta Mail.
 
 The project is intentionally an MVP: its purpose is to demonstrate application-layer protocol knowledge, text-based network communication, and careful resource/error handling without prematurely adding Spring, a database, or a frontend.
@@ -14,14 +16,18 @@ The project is intentionally an MVP: its purpose is to demonstrate application-l
 ## Architecture
 
 ```text
-src/main/java/com/yourname/mailclient/
+src/main/java/com/yourname/postalwire/
 ├── protocol/
 │   ├── smtp/SmtpClient.java
 │   ├── smtp/SmtpResponse.java
 │   ├── pop3/Pop3Client.java
 │   └── pop3/Pop3Response.java
 ├── cli/Main.java
-└── model/EmailMessage.java
+├── transport/SocketLineTransport.java
+├── mime/
+├── service/
+├── storage/
+└── model/
 ```
 
 `protocol/` contains transport and protocol logic and must not depend on the CLI. This boundary keeps a future REST adapter or other delivery mechanism from requiring changes to the protocol layer.
@@ -57,10 +63,10 @@ The implementation is still being built from the MVP checklist. Once the Maven b
 ```bash
 mvn test
 mvn package
-java -cp target/classes com.yourname.mailclient.cli.Main
+java -cp target/classes com.yourname.postalwire.cli.Main
 ```
 
-The CLI should ask for the recipient, subject, and body, print the SMTP exchange, retrieve the message through POP3, and print the retrieved content for comparison. Configure the server host, SMTP/POP3 ports, and test credentials through the project’s chosen configuration mechanism; never hard-code real credentials.
+The CLI should ask for the recipient, subject, and body, print a redacted SMTP trace, retrieve the message through POP3, and print the retrieved content for comparison. Configure the server host, SMTP/POP3 ports, and test credentials through the project’s chosen configuration mechanism; never hard-code real credentials.
 
 ## Testing checklist
 
@@ -75,7 +81,7 @@ Using a mail library would make sending mail easier, but would hide the protocol
 
 ## Scope and roadmap
 
-The full checklist is in [`docs/blueprint/postalwire-mvp-blueprint.md`](docs/blueprint/postalwire-mvp-blueprint.md). Optional follow-up work includes complete dot-stuffing, MIME encoded-words, mock-socket tests, a REST adapter, a web UI, TLS, and real-time protocol tracing.
+See the [MVP blueprint](docs/blueprint/mvp-blueprint.md) for the 13 planned PRs and post-MVP options.
 
 ## License
 
