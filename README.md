@@ -15,30 +15,57 @@ The project is intentionally an MVP: its purpose is to demonstrate application-l
 
 ## Architecture
 
+Planned Maven layout. Start at the repository root with pom.xml and the Java entry point in PW-1. Add packages as features land and the release workflow in PW-13.
+
 ```text
-src/
-├── main/
-│   ├── java/com/yourname/postalwire/
-│   │   ├── cli/
-│   │   │   └── Main.java
-│   │   ├── config/
-│   │   ├── model/
-│   │   ├── transport/
-│   │   │   └── SocketLineTransport.java
-│   │   ├── mime/
-│   │   ├── protocol/
-│   │   │   ├── smtp/
-│   │   │   │   ├── SmtpClient.java
-│   │   │   │   └── SmtpResponse.java
-│   │   │   └── pop3/
-│   │   │       ├── Pop3Client.java
-│   │   │       └── Pop3Response.java
-│   │   ├── service/
-│   │   └── storage/
-│   └── resources/
-│       └── config.example.json
-└── test/
-    └── java/com/yourname/postalwire/
+postalwire-cli/
+├── .github/
+│   └── workflows/
+│       ├── ci.yml
+│       └── release.yml
+├── .mvn/
+│   └── wrapper/
+│       └── maven-wrapper.properties
+├── docs/
+│   └── blueprint/
+│       └── mvp-blueprint.md
+├── mvnw
+├── mvnw.cmd
+├── pom.xml
+├── README.md
+└── src/
+    ├── main/
+    │   ├── java/com/yourname/postalwire/
+    │   │   ├── cli/
+    │   │   │   └── Main.java
+    │   │   ├── config/
+    │   │   ├── model/
+    │   │   ├── transport/
+    │   │   │   └── SocketLineTransport.java
+    │   │   ├── mime/
+    │   │   ├── protocol/
+    │   │   │   ├── smtp/
+    │   │   │   │   ├── SmtpClient.java
+    │   │   │   │   └── SmtpResponse.java
+    │   │   │   └── pop3/
+    │   │   │       ├── Pop3Client.java
+    │   │   │       └── Pop3Response.java
+    │   │   ├── service/
+    │   │   └── storage/
+    │   └── resources/
+    │       └── config.example.json
+    └── test/
+        └── java/com/yourname/postalwire/
+            ├── protocol/
+            │   ├── smtp/
+            │   │   ├── SmtpResponseTest.java
+            │   │   └── SmtpClientIT.java
+            │   └── pop3/
+            │       └── Pop3ClientIT.java
+            ├── e2e/
+            │   └── MailRoundTripE2EIT.java
+            └── support/
+                └── ScriptedMailServer.java
 ```
 
 `protocol/` uses the shared socket transport in `transport/` and must not depend on the CLI. This boundary keeps a future REST adapter or other delivery mechanism from requiring changes to the protocol layer.

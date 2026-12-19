@@ -24,32 +24,78 @@
 Run each PR's tests as features land. PW-12 consolidates evidence and closes coverage gaps.
 Use only a local test server and disposable credentials. The MVP sends plaintext traffic without TLS.
 
+## Testing Strategy
+
+Use JUnit 5 under `src/test/java/com/yourname/postalwire/`. Mirror production packages and keep shared fixtures in `support/`. Add tests in the PR that introduces each behavior.
+
+| Level | Example | Runner | Scope |
+| --- | --- | --- | --- |
+| Unit | `SmtpResponseTest.java` | Surefire, test | Parsing, validation, MIME and filtering with deterministic inputs |
+| Integration | `SmtpClientIT.java` | Failsafe, integration-test and verify | Real loopback sockets, temporary storage, restart and recovery |
+| End-to-end | `MailRoundTripE2EIT.java` | Failsafe via the same `*IT.java` pattern | Drive CLI input through send, sync, restart, read and export |
+
+Run `./mvnw test` for quick feedback and `./mvnw -B clean verify` for the full suite. On Windows PowerShell use `.\mvnw.cmd -B clean verify`. Include E2E tests once. Bind Failsafe to both integration-test and verify so failures fail the build.
+
+Use disposable accounts, temporary directories and a scripted Java ServerSocket on loopback with an OS-assigned port. Bound waits and close sockets and executors after each test. Keep the Java 8 server JAR for separate local compatibility checks. CI needs no external mailbox, secrets or private JAR.
+
+## CI/CD
+
+- **PW-1** — Run `.github/workflows/ci.yml` on pull requests targeting main and pushes to main. Check out the code, set up the project JDK with Maven dependency caching and run the full wrapper command above. Use read-only contents permission.
+- **PW-3–11** — Extend the same build with each feature. Publish sanitized Surefire and Failsafe reports even on failure when available. Generate JaCoCo HTML/XML for unit and integration runs, preserving both sets of execution data. Exclude mailbox data, credentials, attachments and raw transcripts from artifacts.
+- **PW-12** — Require a successful clean build and passing tests. Inspect coverage of protocol branches and error paths without imposing an initial percentage threshold.
+- **PW-13** — Trigger `.github/workflows/release.yml` on version tags such as `v1.0.0`. Verify the tagged commit, match the tag to the Maven version and smoke-test the executable JAR with dependencies. Generate a SHA-256 checksum and publish both files to GitHub Releases only after success. Grant contents write permission only to the publishing job.
+
 ## Target structure
 
 ```text
-src/
-├── main/
-│   ├── java/com/yourname/postalwire/
-│   │   ├── cli/
-│   │   │   └── Main.java
-│   │   ├── config/
-│   │   ├── model/
-│   │   ├── transport/
-│   │   │   └── SocketLineTransport.java
-│   │   ├── mime/
-│   │   ├── protocol/
-│   │   │   ├── smtp/
-│   │   │   │   ├── SmtpClient.java
-│   │   │   │   └── SmtpResponse.java
-│   │   │   └── pop3/
-│   │   │       ├── Pop3Client.java
-│   │   │       └── Pop3Response.java
-│   │   ├── service/
-│   │   └── storage/
-│   └── resources/
-│       └── config.example.json
-└── test/
-    └── java/com/yourname/postalwire/
+postalwire-cli/
+├── .github/
+│   └── workflows/
+│       ├── ci.yml
+│       └── release.yml
+├── .mvn/
+│   └── wrapper/
+│       └── maven-wrapper.properties
+├── docs/
+│   └── blueprint/
+│       └── mvp-blueprint.md
+├── mvnw
+├── mvnw.cmd
+├── pom.xml
+├── README.md
+└── src/
+    ├── main/
+    │   ├── java/com/yourname/postalwire/
+    │   │   ├── cli/
+    │   │   │   └── Main.java
+    │   │   ├── config/
+    │   │   ├── model/
+    │   │   ├── transport/
+    │   │   │   └── SocketLineTransport.java
+    │   │   ├── mime/
+    │   │   ├── protocol/
+    │   │   │   ├── smtp/
+    │   │   │   │   ├── SmtpClient.java
+    │   │   │   │   └── SmtpResponse.java
+    │   │   │   └── pop3/
+    │   │   │       ├── Pop3Client.java
+    │   │   │       └── Pop3Response.java
+    │   │   ├── service/
+    │   │   └── storage/
+    │   └── resources/
+    │       └── config.example.json
+    └── test/
+        └── java/com/yourname/postalwire/
+            ├── protocol/
+            │   ├── smtp/
+            │   │   ├── SmtpResponseTest.java
+            │   │   └── SmtpClientIT.java
+            │   └── pop3/
+            │       └── Pop3ClientIT.java
+            ├── e2e/
+            │   └── MailRoundTripE2EIT.java
+            └── support/
+                └── ScriptedMailServer.java
 ```
 
 ---
@@ -65,7 +111,10 @@ The CLI calls services. Services coordinate protocol clients, MIME codecs and st
 - [ ] Add ignores for build/IDE output, secrets, local mail, attachments, logs, and the fake-server JAR. (`chore(repo): ignore generated and local files`)
 - [ ] Document the Java 8 fake-server command and verify its SMTP/POP3 ports with `telnet`, recording EHLO and UIDL support with a test mailbox. (`docs(setup): document local mail server`)
 
-**Acceptance:** `mvn test` passes, the CLI starts, and both server ports accept a manual connection.
+- [ ] Commit Maven Wrapper scripts and configuration. Wire Surefire, Failsafe and JaCoCo with a smoke test for each runner. (`chore(build): configure verification lifecycle`)
+- [ ] Add CI with Maven caching and sanitized test and coverage artifacts. (`ci(github): verify pull requests and main builds`)
+
+**Acceptance:** CI runs both smoke tests and produces reports, the CLI starts, and both server ports accept a manual connection.
 
 **Squash title:** `PW-1: bootstrap the Java CLI project`
 
@@ -90,6 +139,7 @@ The CLI calls services. Services coordinate protocol clients, MIME codecs and st
 - [ ] Build `SocketLineTransport` on buffered byte streams. Append one CRLF per write, strip only the delimiter on read, bound line length and distinguish clean EOF from truncated lines. Decode text only in protocol or MIME code. (`feat(transport): frame lines over TCP`)
 - [ ] Record client/server transcript events with command names and reply codes only. Omit credentials, recipient arguments, message data and sensitive error text. (`feat(protocol): add safe protocol tracing`)
 - [ ] Guarantee resource cleanup on every success and failure path. (`fix(protocol): close protocol resources safely`)
+- [ ] Add a reusable ScriptedMailServer fixture for loopback protocol tests. (`test(support): script local mail exchanges`)
 - [ ] Test fragmented replies, split CRLF, coalesced lines, oversized lines and EOF mid-reply with scripted streams. (`test(transport): cover TCP framing boundaries`)
 - [ ] Test CRLF, timeouts, redaction, and cleanup. (`test(protocol): cover socket transport`)
 
@@ -237,7 +287,9 @@ The CLI calls services. Services coordinate protocol clients, MIME codecs and st
 - [ ] Verify passwords and BCC recipients never leak through logs, headers, or errors. (`test(security): prevent sensitive data disclosure`)
 - [ ] Verify a clean-clone build using only documented prerequisites. (`test(release): verify reproducible setup`)
 
-**Acceptance:** `mvn test` passes from a clean checkout and every graded feature has manual or automated evidence.
+- [ ] Check that failing integration tests fail CI, reports contain no secrets and coverage includes both runners. (`test(ci): verify quality gates and artifacts`)
+
+**Acceptance:** `./mvnw -B clean verify` passes from a clean checkout and every graded feature has manual or automated evidence.
 
 **Squash title:** `PW-12: harden and verify the MVP`
 
@@ -252,7 +304,10 @@ The CLI calls services. Services coordinate protocol clients, MIME codecs and st
 - [ ] Document test accounts without passwords and cite protocol/reference sources. (`docs(references): add setup and sources`)
 - [ ] Document release packaging and keep academic report/submission rules separate from public source. (`docs(release): add packaging guidance`)
 
-**Acceptance:** a new reviewer can build, run, understand, and evaluate the project without private guidance.
+- [ ] Build a self-contained executable JAR and test its entry point. (`build(release): package executable mail client`)
+- [ ] Add the version-tag workflow and verify the JAR and checksum in a dry run before publishing. (`ci(release): publish verified CLI artifacts`)
+
+**Acceptance:** the release dry run succeeds and a new reviewer can build, run, understand, and evaluate the project without private guidance.
 
 **Squash title:** `PW-13: document and present the completed MVP`
 
@@ -268,7 +323,7 @@ The CLI calls services. Services coordinate protocol clients, MIME codecs and st
 - [ ] Received attachments export intact.
 - [ ] Manual and periodic sync work without duplication or overlap.
 - [ ] Failures are useful and do not leak credentials.
-- [ ] A clean checkout builds and passes tests.
+- [ ] CI verifies a clean checkout and publishes sanitized reports. The release dry run produces a runnable JAR and matching SHA-256 checksum.
 - [ ] Documentation and demo evidence match actual behavior.
 
 ## Post-MVP options
