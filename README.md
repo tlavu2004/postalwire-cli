@@ -15,7 +15,7 @@ The project is intentionally an MVP: its purpose is to demonstrate application-l
 
 ## Architecture
 
-Planned Maven layout. Start at the repository root with pom.xml and the Java entry point in PW-1. Add packages as features land and the release workflow in PW-13.
+Planned Maven layout. Start at the repository root with pom.xml and the Java entry point in PW-1. Add packages as features land and the release workflow in PW-14.
 
 ```text
 postalwire-cli/
@@ -97,7 +97,7 @@ postalwire-cli/
 
 Both scripts will use `SMTP_PORT=2225`, `POP3_PORT=3335` and `MAIL_DIR=data/mailbox` unless overridden. Use disposable accounts and keep the JAR and mailbox out of Git.
 
-**Planned after PW-13.** The optional `compose.yaml` will run the same JAR with Java 8 inside Docker. Use `docker compose up -d` and `docker compose down` for this mode. Stop the native server first to avoid port conflicts.
+**Planned after PW-14.** The optional `compose.yaml` will run the same JAR with Java 8 inside Docker. Use `docker compose up -d` and `docker compose down` for this mode. Stop the native server first to avoid port conflicts.
 
 ## Build and run
 

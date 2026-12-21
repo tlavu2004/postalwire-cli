@@ -18,10 +18,10 @@
 | Milestone | PRs | Demonstration |
 | --- | --- | --- |
 | M1 — Networking core | PW-1–6 | Send and retrieve a test message over raw sockets from the CLI. |
-| M2 — Mail client | PW-7–11 | Sync, browse offline, export files and run periodic sync. |
-| M3 — Portfolio | PW-12–13 | Reproduce the tests and demo from a clean checkout. |
+| M2 — Mail client | PW-7–12 | Sync, browse received and sent mail offline, export files and run periodic sync. |
+| M3 — Portfolio | PW-13–14 | Reproduce the tests and demo from a clean checkout. |
 
-Run each PR's tests as features land. PW-12 consolidates evidence and closes coverage gaps.
+Run each PR's tests as features land. PW-13 consolidates evidence and closes coverage gaps.
 Use only a local test server and disposable credentials. The MVP sends plaintext traffic without TLS.
 
 ## Testing Strategy
@@ -42,12 +42,12 @@ Use disposable accounts, temporary directories and a scripted Java ServerSocket 
 
 - **PW-1** — Run `.github/workflows/ci.yml` on pull requests targeting main and pushes to main. Check out the code, set up the project JDK with Maven dependency caching and run the full wrapper command above. Use read-only contents permission.
 - **PW-3–11** — Extend the same build with each feature. Publish sanitized Surefire and Failsafe reports even on failure when available. Generate JaCoCo HTML/XML for unit and integration runs, preserving both sets of execution data. Exclude mailbox data, credentials, attachments and raw transcripts from artifacts.
-- **PW-12** — Require a successful clean build and passing tests. Inspect coverage of protocol branches and error paths without imposing an initial percentage threshold.
-- **PW-13** — Trigger `.github/workflows/release.yml` on version tags such as `v1.0.0`. Verify the tagged commit, match the tag to the Maven version and smoke-test the executable JAR with dependencies. Generate a SHA-256 checksum and publish both files to GitHub Releases only after success. Grant contents write permission only to the publishing job.
+- **PW-13** — Require a successful clean build and passing tests. Inspect coverage of protocol branches and error paths without imposing an initial percentage threshold.
+- **PW-14** — Trigger `.github/workflows/release.yml` on version tags such as `v1.0.0`. Verify the tagged commit, match the tag to the Maven version and smoke-test the executable JAR with dependencies. Generate a SHA-256 checksum and publish both files to GitHub Releases only after success. Grant contents write permission only to the publishing job.
 
 ## Target structure
 
-The JAR and mailbox are local only. The optional compose.yaml is planned after PW-13.
+The JAR and mailbox are local only. The optional compose.yaml is planned after PW-14.
 
 ```text
 postalwire-cli/
@@ -292,7 +292,21 @@ The CLI calls services. Services coordinate protocol clients, MIME codecs and st
 
 **Squash title:** `PW-11: add configurable automatic mailbox sync`
 
-## PW-12 — Harden and verify the MVP
+## PW-12 — Save outgoing mail in a local Sent folder
+
+**Outcome:** after sending a message, the sender can open it in Sent on the same device, even while offline.
+
+- [ ] Save one copy per send in the current account's local Sent folder after the final SMTP `250` reply to DATA, even if QUIT fails. Skip rejected sends and sends with an unknown outcome. (`feat(sent): save accepted messages locally`)
+- [ ] Preserve the outgoing MIME message with its attachments before SMTP dot-stuffing. Keep BCC addresses in private local metadata only. (`feat(sent): preserve message content and recipient privacy`)
+- [ ] Let the user list and open Sent messages from the CLI. Keep Sent separate from POP3 downloads, incoming filters and unread counts. (`feat(cli): browse sent mail offline`)
+- [ ] If local storage fails after SMTP acceptance, tell the user the server accepted the message but the copy could not be saved. Never resend automatically. (`fix(sent): distinguish local save failures from send failures`)
+- [ ] Test acceptance, rejection, missing final reply, failed QUIT, local write failure and offline access after restart. Verify that repeated sync leaves Sent unchanged. (`test(sent): cover local sent history`)
+
+**Acceptance:** send one message to several recipients, restart offline and open one copy in Sent with intact attachments. The client never adds the sender as an extra SMTP recipient.
+
+**Squash title:** `PW-12: save and browse sent mail locally`
+
+## PW-13 — Harden and verify the MVP
 
 **Outcome:** every required success and failure scenario has evidence.
 
@@ -307,9 +321,9 @@ The CLI calls services. Services coordinate protocol clients, MIME codecs and st
 
 **Acceptance:** `./mvnw -B clean verify` passes from a clean checkout and every graded feature has manual or automated evidence.
 
-**Squash title:** `PW-12: harden and verify the MVP`
+**Squash title:** `PW-13: harden and verify the MVP`
 
-## PW-13 — Prepare documentation and portfolio evidence
+## PW-14 — Prepare documentation and portfolio evidence
 
 **Outcome:** reviewers can run, understand, and assess the project from the repository.
 
@@ -325,7 +339,7 @@ The CLI calls services. Services coordinate protocol clients, MIME codecs and st
 
 **Acceptance:** the release dry run succeeds and a new reviewer can build, run, understand, and evaluate the project without private guidance.
 
-**Squash title:** `PW-13: document and present the completed MVP`
+**Squash title:** `PW-14: document and present the completed MVP`
 
 ---
 
@@ -333,6 +347,7 @@ The CLI calls services. Services coordinate protocol clients, MIME codecs and st
 
 - [ ] All SMTP/POP3 traffic uses raw Java sockets and no forbidden protocol library.
 - [ ] Sending supports multiple To/CC, private BCC, and multiple attachments up to 3 MB each.
+- [ ] Each accepted send has one local Sent copy available offline after restart, or the CLI explicitly reports a local save failure.
 - [ ] Repeated sync keeps one committed record per mailbox identity across restarts. Known UIDLs skip retrieval. Fallback limitations are documented.
 - [ ] Sender, subject, content, and spam rules route messages persistently; Inbox is the fallback.
 - [ ] Read state and downloaded-message identities survive restarts.
@@ -354,6 +369,6 @@ The CLI calls services. Services coordinate protocol clients, MIME codecs and st
 
 Defer nested multipart, HTML rendering, inline images and full MIME compliance. Add quoted-printable only if required for test-server interoperability.
 
-Create new `PW-n` items only after PW-13 for real TLS with `SSLSocket`, a REST adapter, multi-module extraction after a second delivery mechanism exists, a React/SQL application, or WebSocket protocol traces.
+Create new `PW-n` items only after PW-14 for real TLS with `SSLSocket`, a REST adapter, multi-module extraction after a second delivery mechanism exists, a React/SQL application, or WebSocket protocol traces.
 
 **Guiding principle:** add a module or layer only when a real responsibility boundary exists. Preserve the raw-protocol learning value and avoid infrastructure that does not serve an MVP requirement.
